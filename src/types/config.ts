@@ -100,3 +100,28 @@ export type BlogPostData = {
 export type ExpressiveCodeConfig = {
 	theme: string;
 };
+
+export type MusicPlayerConfig = {
+	showInNavbar: boolean;
+	mode: "meting" | "local";
+	volume: number;
+	playMode: "list" | "one" | "random";
+	showLyrics: boolean;
+	meting?: {
+		api: string;
+		server: string;
+		type: string;
+		id: string;
+		auth?: string;
+		fallbackApis?: string[];
+	};
+	local?: {
+		playlist: {
+			name: string;
+			artist: string;
+			url: string;
+			cover?: string;
+			lrc?: string;
+		}[];
+	};
+};

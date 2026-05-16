@@ -147,6 +147,10 @@ const bannerOffset =
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 
+		<!-- APlayer & MetingJS CDN -->
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+		<script is:inline src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+		<script is:inline src="https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js"></script>
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
 		  data-overlayscrollbars-initialize
@@ -156,6 +160,38 @@ const bannerOffset =
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
+
+		<!-- Live2D 看板娘 (oh-my-live2d) - 碧蓝航线 独角兽 -->
+		<script src="https://unpkg.com/oh-my-live2d@latest"></script>
+		<script>
+			document.addEventListener('DOMContentLoaded', () => {
+				OML2D.loadOml2d({
+					models: [
+						{
+							path: 'https://cdn.jsdelivr.net/gh/Eikanya/Live2d-model@master/%E7%A2%A7%E8%93%9D%E8%88%AA%E7%BA%BF%20Azue%20Lane/Azue%20Lane(JP)/dujiaoshou_4/dujiaoshou_4.model3.json',
+							position: [-10, 50],
+							scale: 0.06,
+							stageStyle: { width: 300, height: 400 }
+						}
+					]
+				});
+			});
+		</script>
+
+		<!-- 雪花飘落特效 -->
+		<script src="https://unpkg.com/magic-snowflakes/dist/snowflakes.min.js"></script>
+		<script>
+			document.addEventListener('DOMContentLoaded', () => {
+				var snowflakes = new Snowflakes({
+					color: '#ffffff',
+					count: 60,
+					minOpacity: 0.2,
+					maxOpacity: 0.8,
+					minSize: 10,
+					maxSize: 25
+				});
+			});
+		</script>
 	</body>
 </html>
 

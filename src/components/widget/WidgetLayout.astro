@@ -24,7 +24,8 @@ const className = Astro.props.class;
     {isCollapsed && <div class="expand-btn px-4 -mb-2">
         <button class="btn-plain rounded-lg w-full h-9">
             <div class="text-[var(--primary)] flex items-center justify-center gap-2 -translate-x-2">
-                <Icon name="material-symbols:more-horiz" class="text-[1.75rem]"></Icon> {i18n(I18nKey.more)}
+                <Icon name="material-symbols:more-horiz" class="expand-icon text-[1.75rem]"></Icon>
+                <span class="expand-text">{i18n(I18nKey.more)}</span>
             </div>
         </button>
     </div>}
@@ -46,10 +47,45 @@ const className = Astro.props.class;
 
             const id = this.dataset.id;
             const btn = this.querySelector('.expand-btn');
-            const wrapper = this.querySelector(`#${id}`)
-            btn!.addEventListener('click', () => {
-                wrapper!.classList.remove('collapsed');
-                btn!.classList.add('hidden');
+            const wrapper = this.querySelector(`#${id}`);
+            const icon = btn?.querySelector('.expand-icon');
+            const textEl = btn?.querySelector('.expand-text');
+
+            if (!btn || !wrapper) return;
+
+            const moreIcon = 'material-symbols:more-horiz';
+            const lessIcon = 'material-symbols:keyboard-arrow-up';
+
+            // Get translated texts from the i18n module
+            const lang = document.documentElement.lang || 'en';
+            const lessTexts: Record<string, string> = {
+                'zh-CN': '收起', 'zh-TW': '收起', 'zh': '收起',
+                'ja': '閉じる', 'ko': '접기', 'en': 'Less',
+                'es': 'Menos', 'th': 'ย่อ', 'vi': 'Thu gọn',
+                'id': 'Kurang', 'tr': 'Daralt'
+            };
+            const moreTexts: Record<string, string> = {
+                'zh-CN': '更多', 'zh-TW': '更多', 'zh': '更多',
+                'ja': 'もっと', 'ko': '더 보기', 'en': 'More',
+                'es': 'Más', 'th': 'ดูเพิ่ม', 'vi': 'Thêm',
+                'id': 'Lainnya', 'tr': 'Daha Fazla'
+            };
+            const lt = lessTexts[lang] || 'Less';
+            const mt = moreTexts[lang] || 'More';
+
+            let isExpanded = false;
+
+            btn.addEventListener('click', () => {
+                isExpanded = !isExpanded;
+                if (isExpanded) {
+                    wrapper.classList.remove('collapsed');
+                    if (icon) icon.setAttribute('name', lessIcon);
+                    if (textEl) textEl.textContent = lt;
+                } else {
+                    wrapper.classList.add('collapsed');
+                    if (icon) icon.setAttribute('name', moreIcon);
+                    if (textEl) textEl.textContent = mt;
+                }
             })
         }
     }
