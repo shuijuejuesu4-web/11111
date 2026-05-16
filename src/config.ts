@@ -31,8 +31,8 @@ export const siteConfig: SiteConfig = {
 	},
 	favicon: [
 		{
-			src: '/favicon/Image_1778813659900_438.jpg',
-		}
+			src: "/favicon/Image_1778813659900_438.jpg",
+		},
 	],
 };
 
@@ -43,7 +43,7 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.About,
 		{
 			name: "GitHub",
-			url:"https://shuijuejuesu4-web.github.io", // Internal links should not include the base path, as it is automatically added
+			url: "https://shuijuejuesu4-web.github.io", // Internal links should not include the base path, as it is automatically added
 			external: true, // Show an external link icon and will open in a new tab
 		},
 	],
