@@ -43,7 +43,7 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.About,
 		{
 			name: "GitHub",
-			url: "https://github.com/114514kirito/", // Internal links should not include the base path, as it is automatically added
+			url:"https://shuijuejuesu4-web.github.io", // Internal links should not include the base path, as it is automatically added
 			external: true, // Show an external link icon and will open in a new tab
 		},
 	],
