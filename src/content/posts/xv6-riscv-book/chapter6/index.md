@@ -216,7 +216,7 @@ h() {
 
 spinlock 与中断的交互作用会带来潜在的危险。 假设现在 `sys_sleep` 已经持有了 `tickslock`，而此时该 CPU 被 timer interrupt 打断，进入 `clockintr`。 `clockintr` 接著会尝试获取 `tickslock`，发现它已被持有，于是就会等待释放。 但问题在于：这把 lock 只能由 `sys_sleep` 释放，而 `sys_sleep` 又无法继续执行，因为中断尚未结束。 因此整个 CPU 会陷入死结，所有需要这把 lock 的代码也会跟著卡住
 
-::: tip  
+:::tip
 这段描述的是一种「自我死结」情境，也称为 interrupt-induced deadlock：thread 拿著 lock 时被中断，而 interrupt handler 又需要那把 lock，但 thread 又得等中断结束才会继续执行。 两者互相依赖，导致整个 CPU 无限等待。 这个问题特别会发生在 spinlock 无法 sleep 的情况下  
 :::
 
@@ -245,7 +245,7 @@ release(&listlock);  // line 6
 
 好消息是，编译器与 CPU 都会遵循一套称为 memory model（内存模型）的规则，来帮助并进程序设计者。 此外它们也提供一些原语（primitives），让程序设计者能控制重新排序的行为
 
-::: tip  
+:::tip
 尽管存在重新排序的风险，但操作系统或语言层提供了内存模型（如 C/C++11 memory model、RISC-V memory model）来让这些行为可预测。 更进一步的工具像是：
 
 - memory barriers / fences：指令级别的排序限制

@@ -177,12 +177,15 @@ const bannerOffset =
 			});
 		</script>
 
-		<!-- 雪花飘落特效 -->
+		<!-- 雪花飘落特效 — 仅限 banner 区域 -->
 		<script src="https://unpkg.com/magic-snowflakes/dist/snowflakes.min.js"></script>
 		<script>
 			document.addEventListener('DOMContentLoaded', () => {
+				const banner = document.getElementById('banner');
+				if (!banner) return;
 				// @ts-ignore: Snowflakes loaded via external CDN
 				new Snowflakes({
+					container: banner,
 					color: '#ffffff',
 					count: 60,
 					minOpacity: 0.2,

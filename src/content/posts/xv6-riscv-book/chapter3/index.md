@@ -16,7 +16,7 @@ page table 之所以被广泛使用，是因为它们提供了一层间接性，
 
 xv6 运行在 Sv39 的 RISC-V 架构上，这代表 64 位元虚拟地址中，只有最低的 39 个位元会被使用，最上面的 25 个位元则不会被使用。 在 Sv39 的设置下，一个 RISC-V page table 在逻辑上是一个包含 2<sup>27</sup>（134,217,728）个 PTE 的数组。 每个 PTE 包含一个 44 位元的 page frame 编号（PPN）以及一些旗标
 
-::: tip  
+:::tip
 page frame 指的是物理内存的 page，原文为 physical page，因此 page frame 的编号才会缩写为 PPN（physical page number）  
 :::
 
@@ -67,7 +67,7 @@ kernel 通过「直接映射（direct mapping）」的方式来访问 RAM 与 me
 
 kernel 将 trampoline page 与 kernel 代码的 page 设置为具有 `PTE_R` 与 `PTE_X` 的权限，这表示 kernel 可以在这些 page 上读取并执行指令。 其他 page 则被设置为具有 `PTE_R` 与 `PTE_W` 的权限，以便 kernel 能够对这些 page 进行读写。 至于 guard page，则被设为无效映射
 
-::: tip  
+:::tip
 kernel 一开始使用的是 Bare Mode（`satp.MODE == 0`）：
 
 ```c
@@ -237,7 +237,7 @@ xv6 中大多数负责操作地址空间与 page table 的代码都写在 vm.c�
 
 RISC-V 提供一条名为 `sfence.vma` 的指令，用于清空当前 CPU 的 TLB。 xv6 会在 `kvminithart` 中重新加载 `satp` 后执行 `sfence.vma`，或在切换至用户 page table 的 trampoline 代码中，于返回 user space 之前执行 `sfence.vma`。 在更改 `satp` 之前也必须执行一次 `sfence.vma`，以等待所有的 load 与 store 操作完成，这能确保先前对 page table 的更新已完成，并且也能保证先前的 load 与 store 操作会使用旧的 page table，而不是新的 page table 
 
-::: tip  
+:::tip
 `sfence.vma` 不只是用来清除 TLB，也可以作为一种内存屏障（memory barrier），确保旧 page table 的操作完成后，才开始使用新 page table，以避免顺序错乱造成的错误  
 :::
 

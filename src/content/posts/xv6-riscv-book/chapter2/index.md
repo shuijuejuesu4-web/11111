@@ -144,7 +144,7 @@ boot loader 会将 xv6 kernel 加载至内存中的实体地址 `0x80000000`。 
 
 `start` 函数会进行一些只能在 machine mode 下执行的设置，然后切换到 supervisor mode。 为了进入 supervisor mode，RISC-V 提供了 `mret` 指令，这个指令通常用来从一个 supervisor mode 对 machine mode 的调用中返回。 然而 `start` 并非是从这类调用返回的，不过它会模拟那种情境：它会在 `mstatus` 寄存器中设置前一个权限模式为 supervisor，将 `main` 的地址写入 `mepc` 寄存器中作为返回地址，将 `satp` 设为 0 以停用 supervisor mode 下的虚拟地址转译，并将所有中断与例外的处理委托给 supervisor mode
 
-::: tip  
+:::tip
 `mret` 通常用来从 machine mode「回去」到 supervisor mode，也就是说前面会有个 supervisor mode 进到 machine mode 的调用／过程。 但 xv6 中开机过渡到 supervisor mode 的前面并没有「S 进到 M 的过程」，只是利用它来进到 supervisor mode 而已  
 :::
 

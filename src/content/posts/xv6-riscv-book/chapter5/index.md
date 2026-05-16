@@ -26,7 +26,7 @@ xv6 的 `main` 会调用 `consoleinit`（[kernel/console.c:182](https://github.c
 
 xv6 的 shell 会通过一个由 init.c 所打开的 file descriptor（[user/init.c:19](https://github.com/mit-pdos/xv6-riscv/blob/riscv//user/init.c#L19)）来从 console 读取数据。 对 `read` system call 的调用会一路进入 kernel，最后到达 `consoleread`（[kernel/console.c:80](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/console.c#L80)）。 `consoleread` 会等待输入通过中断抵达，并将输入暂存到 `cons.buf` 中，然后将输入复制到 user space，并在整行输入完成后才返回给 user process。 若用户尚未输入完整的一行，任何调用 `read` 的 process 都会停在 `sleep`（[kernel/console.c:96](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/console.c#L96)）调用中，第七章节会再详细说明 `sleep` 的运行
 
-::: tip  
+:::tip
 `read` 系统调用的实现为 `sys_read`，内部最后会调用 `fileread`，而 `fileread` 会根据 `file` 这个结构体内的成员 `major` 来判断要怎么读取这个 file descriptor：
 
 ```c
@@ -79,7 +79,7 @@ consoleinit(void)
 
 通常我们会利用「缓冲区」与「中断」来让「装置活动」与「process 活动」解耦。 即使没有 process 正等著要读数据，console driver 也能先处理输入，因此之后的 `read` 调用仍然能读到这些数据。 同样地，process 也能够直接输出数据，而不用等待装置完成发送。 这种解耦能提升效能，因为它允许 process 在进行装置 I/O 的同时继续执行，而当装置速度很慢（像 UART）或需要即时反应（像 echo 指定字元）时，这点特别重要。 这种设计理念有时被称为 I/O 并行（I/O concurrency）
 
-::: tip  
+:::tip
 当我们在 shell 中敲下 `a` 键，其流程大概如下：
 
 1. shell 内的 `getcmd` 印出 `$` 提示后会调用 `gets`
@@ -108,7 +108,7 @@ consoleinit(void)
 
 driver 在处理并行时还有另一个需要注意的情况，那就是某个 process 可能正在等待某个装置的输入，但用来通知输入到达的中断可能是在另一个 process（或根本没有 process）执行时生成的。 因此，interrupt handler 无法预期它中断的 process 或代码是什么，例如 interrupt handler 无法直接使用当前 process 的 page table 去调用 `copyout`。 通常 interrupt handler 只会做一些简单的工作（例如将输入数据复制到缓冲区），然后唤醒 top-half 的代码来完成后续处理
 
-::: tip  
+:::tip
 interrupt handler 不能依赖于当前 CPU 所执行的 context，因为它可能与触发中断的真正程序无关。 这是因为：
 
 - 中断可能在任意时间点、任意 CPU 上发生
@@ -143,7 +143,7 @@ UART driver 会先将收到的数据复制到 kernel 的缓冲区，再复制到
 
 有些电脑用途要求系统必须在固定时间内做出反应。 例如在重视安全性的系统中，错过期限可能会导致灾难。 xv6 不适合用在硬即时（hard real-time）的情境，硬即时系统的操作系统通常会以函数库的形式与应用程序链接，让系统能分析出最坏情况的反应时间 。xv6 也不适合用于软即时（soft real-time）应用，也就是偶尔错过期限可以接受的情境，因为 xv6 的调度器太过简单，而且有些 kernel 的程序路径会在长时间内关闭中断
 
-::: tip  
+:::tip
 硬即时系统（例如医疗、飞控）要求绝不能 miss deadline，而软即时系统（例如影音播放）容许偶尔 miss，但仍要求反应快。 但 xv6 的调度器过于简单，且某些 kernel 区段会 disable interrupt 太久，这让它无法保证 deadline，故两种都不适合  
 :::
 

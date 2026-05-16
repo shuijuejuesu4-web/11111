@@ -16,7 +16,7 @@ xv6 的 trap 处理流程分为四个阶段：第一阶段是 RISC-V CPU 执行�
 
 尽管这三种 trap 类型有不少共通性，理论上 kernel 可以用一条通用的路径来处理所有 trap，但实务上将其区分为两种情况会更方便：来自 user space 的 trap，与来自 kernel 空间的 trap。 负责处理 trap 的 kernel 代码（不论是组语或 C）通常被称为「handler」； 而最先执行的那几条 handler 指令通常以汇编语言撰写，有时会被称为「vector」
 
-::: tip  
+:::tip
 这个「vector」也有一些别的名字，如「trap prologue」或「trap entry」等，不过这些应该是口语上的名称，而不是一个正式的名词。 但从另外两个名字你应该可以理解 xv6 中的「vector」就是一个统一的入口，发生 trap 时会先进入「vector」，然后再根据 trap 的种类去调用对应的 handler
 
 具体而言，在 xv6 中有两个「vector」：`uservec` 与 `kernelvec`，它们都是用组语写的函数，两者都只会先将必要的信息存起来，然后调用对应的 C 函数 `usertrap` 与 `kerneltrap`，但这两个 trap handler 的设计不太一样，后面会再提到  
@@ -66,7 +66,7 @@ xv6 通过 trampoline page 来满足这些需求。 trampoline page 包含了 `u
 
 同时，trampoline page 也会在 kernel 的 page table 中被映射到相同的 `TRAMPOLINE` 地址，详情可参考图 2.3 和图 3.3。 因为 trampoline page 有被映射进 user page table，且因为其在 kernel 的 page table 中也有映射，所以在发生 trap 而切换到 supervisor mode 时，handler 切换 page table 后仍能从该处继续执行
 
-::: tip  
+:::tip
 这个被称为 trampoline 的共享 page 会被映射进所有 process 的 user page table 和 kernel page table，而且都是映射到同一个虚拟地址。 这样在 trap 发生时（使用 user page table）能进入 trampoline，而在 handler 中切换到 kernel page table 之后也不会失效，保证了执行的连贯性
 
 Remark：
@@ -84,7 +84,7 @@ Remark：
 
 因此 `uservec` 会将 `TRAPFRAME` 的地址加载到 `a0` 中，并将所有 user 寄存器的值存到那个位置，其中也包含刚刚存入 `sscratch` 内的 user 的 `a0` 值。 `trapframe` 中会包含当前 process 的 kernel stack 地址、目前 CPU 的 hartid、`usertrap` 函数的地址，以及 kernel page table 的地址。 `uservec` 会从中读出这些信息，接著把 `satp` 切换成 kernel page table，然后跳到 `usertrap`
 
-::: tip  
+:::tip
 `TRAMPOLINE` 和 `TRAPFRAME` 是两个已经被写死的 macro（[kernel/memlayout.h:44](https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/memlayout.h#L44),[59](https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/memlayout.h#L59)），换句话说每个 process 中 `TRAMPOLINE` 和 `TRAPFRAME` 的虚拟地址都是相同的。 区别在于对于不同的 process，`TRAMPOLINE` 都会对应到同一个 page frame，但对于不同的 process，`TRAPFRAME` 则会对应到不同的 page frame  
 :::
 
@@ -98,7 +98,7 @@ Remark：
 
 而 trampoline page 在 user 和 kernel page table 中拥有相同的虚拟地址，且映射到相同的实体地址，因此即使在这之后切换了 `satp`，`userret` 也还能继续执行，在这之后 `userret` 就只能访问寄存器内容与 trapframe 的内容，`userret` 会将 `TRAPFRAME` 地址加载到 `a0`，用它来还原先前存下的用户寄存器，还原用户的 `a0`，最后执行 `sret` 指令返回 user space
 
-::: tip  
+:::tip
 `usertrapret` 调用 `userret` 的这段代码为：
 
 ```c
@@ -232,7 +232,7 @@ page table 和 page fault 的组合，除了能实现 COW `fork` 以外，还能
 
 不过「搬移」的成本很高，因此在它不常发生的情况下 paging 的表现较好，这代表应用程序只会使用其分配内存中的一小部分，而且这些常用 page 的总能被放在内存里。 这种特性通常被称为良好的 locality of reference。 就像其他许多虚拟内存技术一样，kernel 通常会让 swapping 对应用程序来说是透明的
 
-::: tip  
+:::tip
 这边将原文的用词改成了更常见的用词：
 
 - swapping：原文为 paging to disk

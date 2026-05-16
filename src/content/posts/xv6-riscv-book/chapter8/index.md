@@ -41,7 +41,7 @@ buffer cache 对外提供的主要接口包括 `bread` 与 `bwrite`； 前者会
 
 buffer cache 中只有固定数量的 buffer 可用来存储 sector，这表示如果文件系统要求某个目前不在 cache 中的 sector，buffer cache 就必须回收一个目前用来存储其他 sector 的 buffer。 它会选择最近最少使用（Least Recently Used, LRU）的那个 buffer 来回收并用于新的 sector。 这基于一个假设：最近最少使用的 buffer 很可能短期内也不会再被使用
 
-::: tip  
+:::tip
 本翻译使用 sector 来代表硬盘上的 block（sector），并使用 buffer 来表示内存上对应的 block，以避免将硬盘上的 block 与内存上的 block 生成歧意
 
 较不重要的段落会以中文的「区块」来表示，但由于 buffer 与 sector 是一对一对应的，所以对 sector 的操作其实也就是对 buffer 的操作，反之亦然。 因此除非是专门在讲述硬件相关的段落，否则 buffer、sector、block 这三个用词其实大多时候都可以互通。 但为了避免歧意，加上大部分的操作最终目的还是要更改硬盘上的区块，因此本翻译大多时候都会使用 sector 一词  
@@ -244,7 +244,7 @@ struct log {
 struct log log;
 ```
 
-::: tip  
+:::tip
 这边先把整个流程简单纪录一下，因为当初在看的时候真的看很久，这边原文写得不太好，对整个流程先有个认识，看后面的原文才比较看得懂，你也可以先跳过往后看，发现有问题再回来看一下这段
 
 在 xv6 的 log 实现里，`struct logheader` 会被写入 logging 区段的第一个 sector（header sector），并会在内存中维持一份相同内容，随著 transaction 中的 `log_write()` 调用而更新。 换句话说，包含等等会看到的 `strcut log` 在内，两者都只有一个全域的实例（`log` 与 `log.lh`）
@@ -329,7 +329,7 @@ end_op();
 
 `begin_op`（[kernel/log.c:127](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/log.c#L127)）会等到 logging system 没有在处理 commit，并且 log 中有足够尚未被预留的空间，可以容纳这次系统调用要写入的数据后，才会继续执行。 `log.outstanding` 会记录目前有多少个系统调用预留了 log 空间，整体预留的空间大小为 `log.outstanding` 乘上 `MAXOPBLOCKS`。 将 `log.outstanding` 加一具有预留空间的功能，并能避免在这个系统调用的期间内触发 commit。 代码保守地假设每次系统调用最多可能会写入 `MAXOPBLOCKS` 个不同的 sector
 
-::: tip  
+:::tip
 `begin_op()` 要做两件事：
 
 1. 确定可以塞得下
@@ -493,7 +493,7 @@ end_op();
 
 为了效率，整个扫描拆成两层：外层一次读取一个「bitmap sector」，内层检查这个 bitmap sector 里的 `BPB` 个位元。 若两个进程同时尝试分配 sector，理论上会生成竞争，但实际上 buffer cache 会保证同一个 bitmap sector 在同一时间只会被一个进程持有，因此避免了这种竞争
 
-::: tip  
+:::tip
 `sb.size` 来自 superblock，代表文件系统容量。 因为 bitmap 本身也存放在硬盘上，扫描时必须先把 bitmap 的内容读进 buffer cache。 而 `BPB = (block size in bytes) × 8`，意思是一个 bitmap sector 可以表示多少 data sector，在 xv6 的实现中 `BPB = 1024 * 8`。 把扫描拆两层可以减少 I/O 次数：一次读进来就检查整个 bitmap sector，而不是每找一个位元就读一次硬盘  
 :::
 
@@ -1046,7 +1046,7 @@ struct stat {
 };
 ```
 
-::: tip  
+:::tip
 这边应该是要说 `fstat` 系统调用，而不是 `stat`，后者不是系统调用，而是 user lib 内的函数：
 
 ```c
@@ -1100,7 +1100,7 @@ struct dirent {
 
 `dirlookup` 函数（[kernel/fs.c:552](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/fs.c#L552)）会在某个目录（`dp`）中搜索名称符合指定字串的 entry。 若找到了，就会返回对应的 inode（未加锁），并将 `*poff` 设为该 entry 在该目录中所对应的位元组偏移量，这是为了让调用者可以对该 entry 进行修改。 如果 `dirlookup` 成功找到对应名称的 entry，它会更新 `*poff`，并通过 `iget` 获取该 inode 并返回（仍是未加锁状态）
 
-::: tip  
+:::tip
 `poff` 是用来纪录偏移量的参数，见底下 `dirlookup` 的 prototype  
 :::
 

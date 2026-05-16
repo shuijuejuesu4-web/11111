@@ -46,7 +46,7 @@ xv6 为 scheduler 使用了独立的 thread（各自拥有寄存器与 stack 的
 
 在我们这个例子中，`sched` 会调用 `swtch`，并切换到 `cpu->context`，也就是这颗 CPU 专属的 scheduler context。 这份 context 是在先前某个时刻，由 scheduler 调用 `swtch` 并切换到现在这个 process 时所存储的（[kernel/proc.c:466](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/proc.c#L466)）。 所以当我们目前跟踪的这次 `swtch` return 时，它实际上不是回到 `sched`，而是回到 scheduler，而且此时 stack pointer 已经是这颗 CPU 的 scheduler stack 了
 
-::: tip  
+:::tip
 根据 [RISC-V Calling Conventions](https://github.com/riscv-non-isa/riscv-elf-psabi-doc/blob/master/riscv-cc.adoc)，寄存器口语上会分成两类：
 
 - caller-saved registers：调用者在调用 function 前要自己备份，包含 `a0–a7`, `t0–t6`, `ra` 等
@@ -69,7 +69,7 @@ xv6 为 scheduler 使用了独立的 thread（各自拥有寄存器与 stack 的
 
 接著 `sched` 会再次确认这些条件是否已被满足（[kernel/proc.c:496-501](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/proc.c#L496-L501)），并检查一个隐含的条件：既然有持有锁，则必须确保中断已被关闭。 最后，`sched` 调用 `swtch`，将当前的 context 存入 `p->context`，并切换到 `cpu->context` 中的 scheduler context。 `swtch` 返回时会回到 scheduler 的 stack，就好像当初 scheduler 调用的 `swtch` 返回了一样（[kernel/proc.c:466](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/proc.c#L466)）。 然后 scheduler 继续它的 for 循环，找下一个 process 来执行，再切换过去，如此反复循环
 
-::: tip  
+:::tip
 - `scheduler()` 是每颗 CPU 的主控 loop，会寻找 runnable process，并执行它
 - 被执行的 process 如果想释放 CPU（例如主动调用 `yield`、被 `sleep` 阻塞、或是 `exit`），就会开始切换流程
 - 这时 `sched()` 函数会做两件事：确认合法状态、调用 `swtch` 并切回 scheduler
@@ -85,7 +85,7 @@ xv6 为 scheduler 使用了独立的 thread（各自拥有寄存器与 stack 的
 
 kernel thread 唯一会放弃 CPU 的地方是在 `sched`，而它总会切换回 scheduler 中的同一段位置，然后 scheduler 几乎又总会切换到某个先前调用过 `sched` 的 kernel thread。 因此，如果你打印出 xv6 切换线程所在的行号，你会看到一个很简单的模式：466、506、466、506，这样反复。 这种通过 thread switch 有意地把控制权交给彼此的程序，有时被称作 coroutines； 在这个例子中，`sched` 和 `scheduler` 就是彼此的 coroutine
 
-::: tip  
+:::tip
 假设 CPU 0 上的 process A 调用了 `yeild` 放弃 CPU，此时在 `yeild` 内会将 `p->lock` 上锁，将 `p->state` 改成 `RUNNABLE`，然后调用 `sched`：
 
 ```c
@@ -267,7 +267,7 @@ Process A
 
 有一种情况下，scheduler 调用 `swtch` 后不会进入 `sched`。 `allocproc` 会把新 process 的 context 中的 `ra` 设为 `forkret`（[kernel/proc.c:524](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/proc.c#L524)），这样这个 process 第一次被切入时，`swtch` 就会「return」到那个函数的开头。 `forkret` 的存在是为了释放 `p->lock`； 否则，因为这个新 process 需要回到 user space（就像从 fork return 一样），它本来可以直接从 `usertrapret` 开始执行
 
-::: tip  
+:::tip
 这是 fork 新 process 的特殊处理：
 
 - 新 process 还没有执行过，所以它没有先前的 `swtch` return 点
@@ -466,7 +466,7 @@ wakeup(void *chan)
 
 `sleep` 和 `wakeup` 的锁定规则能保证一个 process 在进入睡眠时，不会错过同时发生的 `wakeup`。 这是因为要进入睡眠的 process，会在检查条件前就会持有条件锁与 `p->lock`，或两者的其中一个，直到被标记为 `SLEEPING` 之后才会释放它们。 而调用 `wakeup` 的 process 在其循环中会同时持有这两把锁。 因此，唤醒者要么会在消费者检查条件之前就改变条件，要么会在消费者已经标为 `SLEEPING` 后再执行 `wakeup`，这样就能看到睡眠中的 process 并成功唤醒它了（除非有其他事情先唤醒它）
 
-::: tip  
+:::tip
 > 直到被标记为 `SLEEPING` 之后才会释放它们
 
 这里是指 `p->lock` 在回到 scheduler context 时会由 `scheduler` 释放（`release(&p->lock)`）  
@@ -666,7 +666,7 @@ wait(uint64 addr)
 
 最终这个被 `kill` 的 process 会进入或离开 kernel，而在那个时间点，`usertrap` 中的代码会检查 `p->killed` 是否有被设置（它通过调用 `killed` 来检查，见 [kernel/proc.c:627](https://github.com/mit-pdos/xv6-riscv/blob/riscv//kernel/proc.c#L627)），如果有被设置就调用 `exit`。 如果该 process 当时正执行在 user space，它很快就会因为系统调用或 timer（或其他装置）的中断而进入 kernel
 
-::: tip  
+:::tip
 `kill` 并不会马上让目标 process 终止，因为 process 可能正在 user space 执行，甚至可能正在别的 CPU 上处理一些尚未完成的 kernel 操作。 为了避免 race condition 或破坏 kernel 的一致性，xv6 的做法是设一个 `p->killed` flag，然后等待目标 process 自己进入 kernel（可能是被中断打断或做系统调用），再由 `usertrap` 判断是否要执行 `exit`。 使用的是延迟中止的设计  
 :::
 
@@ -723,7 +723,7 @@ semaphore 也经常被用来做同步。它的计数器通常代表像是 pipe b
 
 xv6 中对于 `kill` 的支持并不完全令人满意：有些 sleep loop 应该要检查 `p->killed` 却没有检查。 另一个相关的问题是，即便某些 sleep loop 会检查 `p->killed`，仍然会遇到 `sleep` 与 `kill` 之间的竞争条件：`kill` 可能会在 victim 的 loop 检查完 `p->killed`，但尚未调用 `sleep` 之前设下 `p->killed` 并试图唤醒 victim。 如果发生这种情况，victim 将无法察觉 `p->killed`，直到它所等待的条件真的发生。 这可能会是很久以后，甚至永远不会发生（例如如果 victim 在等待来自 console 的输入，而用户没有打字）
 
-::: tip  
+:::tip
 `kill` 会设置 `p->killed` 并叫醒 process，但如果 process 刚好检查过 `p->killed` 但还没真的去 sleep，那么它会 miss 掉这个信号。 结果就是 process 还是 sleep 了，等不到唤醒，直到条件真的成立才醒来，这可能永远不会发生（如等待输入）
 
 这是一个经典的 race，解法通常是将检查条件与睡眠动作做成「原子操作」。 在 xv6 中 `sleep` 实现是：调用者先持有某个 lock，然后 `sleep` 把它加入 `chan` 的等待队列后释放 lock 并切换 context，但这中间还是会有空窗期  
