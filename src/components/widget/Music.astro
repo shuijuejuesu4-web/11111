@@ -175,6 +175,7 @@ const widgetId = `music-widget-${Math.random().toString(36).substring(2, 9)}`;
 <script define:vars={{ viewConfigStr, widgetId }} is:inline>
 (function () {
     var cfg = JSON.parse(viewConfigStr);
+    // @ts-ignore: widgetId injected by Astro define:vars
     var widget = document.getElementById(widgetId);
     if (!widget) return;
 
@@ -214,6 +215,7 @@ const widgetId = `music-widget-${Math.random().toString(36).substring(2, 9)}`;
         btnDrawer: widget.querySelector('.btn-drawer-toggle'),
         playlistDrawer: widget.querySelector('.playlist-drawer'),
         playlistContainer: widget.querySelector('.playlist-container'),
+        // @ts-ignore: widgetId injected by Astro define:vars
         itemTemplate: document.getElementById('playlist-item-template-' + widgetId)
     };
 

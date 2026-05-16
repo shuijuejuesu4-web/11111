@@ -163,6 +163,7 @@ const bannerOffset =
 		<script src="https://unpkg.com/oh-my-live2d@latest"></script>
 		<script>
 			document.addEventListener('DOMContentLoaded', () => {
+				// @ts-ignore: OML2D loaded via external CDN
 				OML2D.loadOml2d({
 					models: [
 						{
@@ -180,7 +181,8 @@ const bannerOffset =
 		<script src="https://unpkg.com/magic-snowflakes/dist/snowflakes.min.js"></script>
 		<script>
 			document.addEventListener('DOMContentLoaded', () => {
-				var snowflakes = new Snowflakes({
+				// @ts-ignore: Snowflakes loaded via external CDN
+				new Snowflakes({
 					color: '#ffffff',
 					count: 60,
 					minOpacity: 0.2,
