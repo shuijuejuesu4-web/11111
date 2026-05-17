@@ -1,5 +1,5 @@
 ---
-title: "公告"
+title: "CS110：网络编程：Socket 与主机名解析"
 published: 2026-05-17
 tags: [CS110, OS]
 category: CS110

@@ -79,6 +79,10 @@ const bannerOffset =
 >
 	<head>
 
+		<!-- Preconnect to external CDNs for faster resource loading -->
+		<link rel="preconnect" href="https://unpkg.com" crossorigin>
+		<link rel="dns-prefetch" href="https://unpkg.com">
+
 		<title>{pageTitle}</title>
 
 		<meta charset="UTF-8" />
@@ -159,28 +163,10 @@ const bannerOffset =
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
 
-		<!-- Live2D 看板娘 (oh-my-live2d) - 碧蓝航线 独角兽 -->
-		<script src="https://unpkg.com/oh-my-live2d@latest"></script>
+		<!-- 雪花飘落特效 — 仅限 banner 区域，延迟加载 -->
+		<script src="https://unpkg.com/magic-snowflakes/dist/snowflakes.min.js" defer></script>
 		<script>
-			document.addEventListener('DOMContentLoaded', () => {
-				// @ts-ignore: OML2D loaded via external CDN
-				OML2D.loadOml2d({
-					models: [
-						{
-							path: 'https://cdn.jsdelivr.net/gh/Eikanya/Live2d-model@master/%E7%A2%A7%E8%93%9D%E8%88%AA%E7%BA%BF%20Azue%20Lane/Azue%20Lane(JP)/dujiaoshou_4/dujiaoshou_4.model3.json',
-							position: [-10, 50],
-							scale: 0.06,
-							stageStyle: { width: 300, height: 400 }
-						}
-					]
-				});
-			});
-		</script>
-
-		<!-- 雪花飘落特效 — 仅限 banner 区域 -->
-		<script src="https://unpkg.com/magic-snowflakes/dist/snowflakes.min.js"></script>
-		<script>
-			document.addEventListener('DOMContentLoaded', () => {
+			requestAnimationFrame(() => {
 				const banner = document.getElementById('banner');
 				if (!banner) return;
 				// @ts-ignore: Snowflakes loaded via external CDN

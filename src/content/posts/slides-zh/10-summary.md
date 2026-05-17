@@ -1,5 +1,5 @@
 ---
-title: "公告"
+title: "CS110：线程配置与并发售票模型"
 published: 2026-05-17
 tags: [CS110, OS]
 category: CS110

@@ -120,6 +120,17 @@
     background-color: var(--selection-bg)
 }
 
+/* Performance: skip rendering for off-screen content */
+.card-base {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 200px;
+}
+
+/* Smooth scroll for better UX */
+html {
+    scroll-behavior: smooth;
+}
+
 .dash-line {
     position: relative;
 }

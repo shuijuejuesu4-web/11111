@@ -1,5 +1,5 @@
 ---
-title: "多进程收尾"
+title: "CS110：多进程收尾"
 published: 2026-05-17
 tags: [CS110, OS]
 category: CS110

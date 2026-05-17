@@ -1,5 +1,5 @@
 ---
-title: "公告"
+title: "CS110：fork 多进程与父子进程同步"
 published: 2026-05-17
 tags: [CS110, OS]
 category: CS110

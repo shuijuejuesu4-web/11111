@@ -1,5 +1,5 @@
 ---
-title: "议程"
+title: "CS110：信号量与哲学家就餐问题"
 published: 2026-05-17
 tags: [CS110, OS]
 category: CS110

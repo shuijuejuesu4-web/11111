@@ -1,5 +1,5 @@
 ---
-title: "公告"
+title: "CS110：冰淇淋店并发模拟综合案例"
 published: 2026-05-17
 tags: [CS110, OS]
 category: CS110

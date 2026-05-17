@@ -1,5 +1,5 @@
 ---
-title: "公告"
+title: "CS110：Scrabble API 网络编程实战"
 published: 2026-05-17
 tags: [CS110, OS]
 category: CS110
